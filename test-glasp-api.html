@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Glasp API</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .test-button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        .test-button:hover {
+            background: #2980b9;
+        }
+        
+        .debug-output {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #3498db;
+            text-decoration: none;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Glasp API Integration</h1>
+        
+        <div class="test-section">
+            <h3>API Configuration</h3>
+            <p><strong>API Token:</strong> gt-I0Rb9gW6m6j6UjNc8WcXL-7r2RSs8kvSHQNun09PCv-9r7PXox</p>
+            <p><strong>API Endpoint:</strong> https://api.glasp.co/v1/highlights/export</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>Test API Connection</h3>
+            <p>Click the button below to test the Glasp API connection:</p>
+            <button class="test-button" onclick="testAPI()">Test Glasp API</button>
+            <button class="test-button" onclick="testWithPagination()">Test with Pagination</button>
+            <button class="test-button" onclick="testDifferentEndpoints()">Test Different Endpoints</button>
+            <button class="test-button" onclick="testWithQueryParams()">Test Query Parameters</button>
+            <button class="test-button" onclick="clearOutput()">Clear Output</button>
+            <div id="debug-output" class="debug-output">Click "Test Glasp API" to see the results...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>Alternative Test Methods</h3>
+            <p>If the direct API call fails, try these alternative methods:</p>
+            <button class="test-button" onclick="testWithCurl()">Show cURL Command</button>
+            <button class="test-button" onclick="testWithPostman()">Show Postman Setup</button>
+        </div>
+        
+        <a href="work.html" class="back-link">← Back to SpeechLite Workspace</a>
+    </div>
+    
+    <script>
+        //const API_TOKEN = 'gt-bDuR_ZQ8FpC1EC2nboe8ZDO8vxluC-3_jsflqZuDofsI9BO-8a';
+        const API_TOKEN = 'gt-I0Rb9gW6m6j6UjNc8WcXL-7r2RSs8kvSHQNun09PCv-9r7PXox';
+        const API_BASE = 'https://api.glasp.co/v1';
+        
+        function log(message) {
+            const output = document.getElementById('debug-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearOutput() {
+            document.getElementById('debug-output').textContent = 'Output cleared...\n';
+        }
+        
+        async function testAPI() {
+            log('Starting Glasp API test...');
+            log(`API Token: ${API_TOKEN}`);
+            log(`API URL: ${API_BASE}/highlights/export`);
+            
+            try {
+                log('Making API request...');
+                
+                const response = await fetch(`${API_BASE}/highlights/export`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${API_TOKEN}`,
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                
+                log(`Response Status: ${response.status}`);
+                log(`Response Status Text: ${response.statusText}`);
+                
+                // Log response headers
+                log('Response Headers:');
+                for (let [key, value] of response.headers.entries()) {
+                    log(`  ${key}: ${value}`);
+                }
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ API call successful!');
+                    log(`Response Data: ${JSON.stringify(data, null, 2)}`);
+                    
+                    if (data.results && data.results.length > 0) {
+                        log(`Found ${data.results.length} highlights in results array`);
+                        log('Sample highlight structure:');
+                        log(JSON.stringify(data.results[0], null, 2));
+                    } else if (data.highlights && data.highlights.length > 0) {
+                        log(`Found ${data.highlights.length} highlights in highlights array`);
+                    } else {
+                        log('No highlights found in response');
+                        log('Available keys in response:', Object.keys(data));
+                    }
+                    
+                    // Check for pagination
+                    if (data.nextPageCursor) {
+                        log(`Has pagination: nextPageCursor = ${data.nextPageCursor}`);
+                    } else {
+                        log('No pagination (single page response)');
+                    }
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ API call failed with status ${response.status}`);
+                    log(`Error Response: ${errorText}`);
+                }
+                
+            } catch (error) {
+                log(`❌ Error occurred: ${error.message}`);
+                log(`Error Type: ${error.name}`);
+                log(`Stack Trace: ${error.stack}`);
+                
+                if (error.message.includes('CORS')) {
+                    log('💡 This is likely a CORS error. The API may not allow browser requests.');
+                    log('💡 Try using a CORS proxy or server-side implementation.');
+                }
+            }
+        }
+        
+        // Test with pagination
+        async function testWithPagination() {
+            log('Testing with pagination...');
+            
+            try {
+                let allHighlights = [];
+                let nextPageCursor = null;
+                let pageCount = 0;
+                
+                do {
+                    pageCount++;
+                    log(`Fetching page ${pageCount}...`);
+                    
+                    const queryParams = new URLSearchParams();
+                    if (nextPageCursor) {
+                        queryParams.append("pageCursor", nextPageCursor);
+                    }
+                    
+                    const response = await fetch(`${API_BASE}/highlights/export?${queryParams.toString()}`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${API_TOKEN}`,
+                            'Accept': 'application/json'
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    log(`Page ${pageCount} response: ${JSON.stringify(data, null, 2)}`);
+                    
+                    if (data.results && data.results.length > 0) {
+                        allHighlights = allHighlights.concat(data.results);
+                        log(`Page ${pageCount}: Found ${data.results.length} highlights, total: ${allHighlights.length}`);
+                    }
+                    
+                    nextPageCursor = data?.nextPageCursor || null;
+                    log(`Next page cursor: ${nextPageCursor}`);
+                    
+                    if (!nextPageCursor) {
+                        break;
+                    }
+                    
+                    // Limit to 3 pages for testing
+                    if (pageCount >= 3) {
+                        log('Stopping at page 3 for testing purposes');
+                        break;
+                    }
+                } while (nextPageCursor);
+                
+                log(`✅ Pagination test complete! Total highlights: ${allHighlights.length}`);
+                
+            } catch (error) {
+                log(`❌ Pagination test failed: ${error.message}`);
+            }
+        }
+        
+        // Test different API endpoints
+        async function testDifferentEndpoints() {
+            log('Testing different Glasp API endpoints...');
+            
+            const endpoints = [
+                '/highlights/export',
+                '/highlights',
+                '/user/highlights',
+                '/highlights/all',
+                '/export/highlights'
+            ];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    log(`Testing endpoint: ${endpoint}`);
+                    
+                    const response = await fetch(`${API_BASE}${endpoint}`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${API_TOKEN}`,
+                            'Accept': 'application/json'
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    log(`Status for ${endpoint}: ${response.status}`);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        log(`Response for ${endpoint}: ${JSON.stringify(data, null, 2)}`);
+                        
+                        if (data.results && data.results.length > 0) {
+                            log(`✅ Found ${data.results.length} highlights in ${endpoint}`);
+                        } else if (data.highlights && data.highlights.length > 0) {
+                            log(`✅ Found ${data.highlights.length} highlights in ${endpoint}`);
+                        } else {
+                            log(`No highlights found in ${endpoint}`);
+                        }
+                    } else {
+                        log(`❌ ${endpoint} returned status ${response.status}`);
+                    }
+                } catch (error) {
+                    log(`❌ Error testing ${endpoint}: ${error.message}`);
+                }
+                
+                log('---');
+            }
+        }
+        
+        // Test with different query parameters
+        async function testWithQueryParams() {
+            log('Testing with different query parameters...');
+            
+            const testParams = [
+                { name: 'No params', params: {} },
+                { name: 'With limit', params: { limit: 10 } },
+                { name: 'With offset', params: { offset: 0 } },
+                { name: 'With page', params: { page: 1 } },
+                { name: 'With size', params: { size: 20 } },
+                { name: 'With updatedAfter (last 7 days)', params: { updatedAfter: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() } },
+                { name: 'With updatedAfter (last 30 days)', params: { updatedAfter: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString() } }
+            ];
+            
+            for (const test of testParams) {
+                try {
+                    log(`Testing: ${test.name}`);
+                    
+                    const queryParams = new URLSearchParams();
+                    Object.entries(test.params).forEach(([key, value]) => {
+                        queryParams.append(key, value);
+                    });
+                    
+                    const url = `${API_BASE}/highlights/export?${queryParams.toString()}`;
+                    log(`URL: ${url}`);
+                    
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${API_TOKEN}`,
+                            'Accept': 'application/json'
+                        },
+                        mode: 'cors'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        log(`Response: ${JSON.stringify(data, null, 2)}`);
+                        
+                        if (data.results && data.results.length > 0) {
+                            log(`✅ Found ${data.results.length} highlights with ${test.name}`);
+                        } else {
+                            log(`No highlights found with ${test.name}`);
+                        }
+                    } else {
+                        log(`❌ ${test.name} returned status ${response.status}`);
+                    }
+                } catch (error) {
+                    log(`❌ Error testing ${test.name}: ${error.message}`);
+                }
+                
+                log('---');
+            }
+        }
+        
+        function testWithCurl() {
+            const curlCommand = `curl -X GET \\
+  -H "Authorization: Bearer ${API_TOKEN}" \\
+  -H "Accept: application/json" \\
+  "${API_BASE}/highlights/export"`;
+            
+            log('cURL Command:');
+            log(curlCommand);
+            log('');
+            log('Copy this command and run it in your terminal to test the API directly.');
+        }
+        
+        function testWithPostman() {
+            log('Postman Setup:');
+            log('1. Method: GET');
+            log(`2. URL: ${API_BASE}/highlights/export`);
+            log('3. Headers:');
+            log(`   Authorization: Bearer ${API_TOKEN}`);
+            log('   Accept: application/json');
+            log('   Content-Type: application/json');
+            log('');
+            log('Use Postman to test the API outside of the browser.');
+        }
+    </script>
+</body>
+</html>

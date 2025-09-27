@@ -1,0 +1,19 @@
+{
+  "name": "speechlite_code",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "highlights.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Your No.1 thought partner, turn your research+read highlights into high yield speech+essays",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.58.0",
+    "ogl": "^1.0.11",
+    "three": "^0.180.0"
+  }
+}

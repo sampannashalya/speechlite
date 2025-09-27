@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glasp Highlights Scraper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .method {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .method h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        
+        .button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        .button:hover {
+            background: #2980b9;
+        }
+        
+        .highlight-item {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        .highlight-text {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .highlight-source {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .back-link {
+            display: inline-block;
+            color: #3498db;
+            text-decoration: none;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔖 Glasp Highlights Scraper</h1>
+        <p>Since the Glasp API isn't returning your highlights, here are alternative methods to get them from your profile page.</p>
+        
+        <div class="method">
+            <h3>Method 1: Browser Console Script</h3>
+            <p>Run this script in your browser console on the Glasp profile page:</p>
+            <div class="code-block">// Go to https://glasp.co/9lqi322twkqnrab9 first, then run this in console
+
+// Function to extract highlights from the page
+function extractGlaspHighlights() {
+    const highlights = [];
+    
+    // Try different selectors that might contain highlights
+    const selectors = [
+        '[data-testid="highlight"]',
+        '.highlight',
+        '.highlight-item',
+        '.highlight-text',
+        '.quote',
+        '.annotation',
+        '[class*="highlight"]',
+        '[class*="quote"]',
+        '[class*="annotation"]'
+    ];
+    
+    for (const selector of selectors) {
+        const elements = document.querySelectorAll(selector);
+        console.log(`Found ${elements.length} elements with selector: ${selector}`);
+        
+        elements.forEach((element, index) => {
+            const text = element.textContent?.trim();
+            if (text && text.length > 10) {
+                highlights.push({
+                    text: text,
+                    source: window.location.href,
+                    title: document.title,
+                    timestamp: new Date().toISOString()
+                });
+            }
+        });
+    }
+    
+    // Also try to find any text that looks like highlights
+    const allElements = document.querySelectorAll('*');
+    allElements.forEach(element => {
+        const text = element.textContent?.trim();
+        if (text && text.length > 20 && text.length < 500) {
+            // Check if it looks like a highlight (not navigation, buttons, etc.)
+            if (!element.closest('nav, header, footer, button, .btn, .menu')) {
+                const parent = element.parentElement;
+                if (parent && (parent.className.includes('highlight') || parent.className.includes('quote'))) {
+                    highlights.push({
+                        text: text,
+                        source: window.location.href,
+                        title: document.title,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+        }
+    });
+    
+    console.log('Extracted highlights:', highlights);
+    return highlights;
+}
+
+// Run the extraction
+const highlights = extractGlaspHighlights();
+console.log(`Found ${highlights.length} highlights`);
+
+// Copy to clipboard
+navigator.clipboard.writeText(JSON.stringify(highlights, null, 2)).then(() => {
+    console.log('Highlights copied to clipboard!');
+    alert(`Found ${highlights.length} highlights and copied to clipboard!`);
+});</div>
+            <button class="button" onclick="copyConsoleScript()">Copy Console Script</button>
+        </div>
+        
+        <div class="method">
+            <h3>Method 2: Manual Copy & Paste</h3>
+            <p>If the console script doesn't work, you can manually copy highlights:</p>
+            <ol>
+                <li>Go to <a href="https://glasp.co/9lqi322twkqnrab9" target="_blank">your Glasp profile</a></li>
+                <li>Copy each highlight text</li>
+                <li>Paste them in the textarea below</li>
+                <li>Click "Process Highlights"</li>
+            </ol>
+            
+            <textarea id="manualHighlights" placeholder="Paste your highlights here, one per line..." style="width: 100%; height: 200px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"></textarea>
+            <br>
+            <button class="button" onclick="processManualHighlights()">Process Highlights</button>
+        </div>
+        
+        <div class="method">
+            <h3>Method 3: CORS Proxy</h3>
+            <p>Try using a CORS proxy to fetch the page:</p>
+            <button class="button" onclick="tryCorsProxy()">Try CORS Proxy</button>
+            <div id="proxyResults"></div>
+        </div>
+        
+        <div id="extractedHighlights"></div>
+        
+        <a href="work.html" class="back-link">← Back to SpeechLite Workspace</a>
+    </div>
+    
+    <script>
+        function copyConsoleScript() {
+            const script = `// Go to https://glasp.co/9lqi322twkqnrab9 first, then run this in console
+
+// Function to extract highlights from the page
+function extractGlaspHighlights() {
+    const highlights = [];
+    
+    // Try different selectors that might contain highlights
+    const selectors = [
+        '[data-testid="highlight"]',
+        '.highlight',
+        '.highlight-item',
+        '.highlight-text',
+        '.quote',
+        '.annotation',
+        '[class*="highlight"]',
+        '[class*="quote"]',
+        '[class*="annotation"]'
+    ];
+    
+    for (const selector of selectors) {
+        const elements = document.querySelectorAll(selector);
+        console.log(\`Found \${elements.length} elements with selector: \${selector}\`);
+        
+        elements.forEach((element, index) => {
+            const text = element.textContent?.trim();
+            if (text && text.length > 10) {
+                highlights.push({
+                    text: text,
+                    source: window.location.href,
+                    title: document.title,
+                    timestamp: new Date().toISOString()
+                });
+            }
+        });
+    }
+    
+    // Also try to find any text that looks like highlights
+    const allElements = document.querySelectorAll('*');
+    allElements.forEach(element => {
+        const text = element.textContent?.trim();
+        if (text && text.length > 20 && text.length < 500) {
+            // Check if it looks like a highlight (not navigation, buttons, etc.)
+            if (!element.closest('nav, header, footer, button, .btn, .menu')) {
+                const parent = element.parentElement;
+                if (parent && (parent.className.includes('highlight') || parent.className.includes('quote'))) {
+                    highlights.push({
+                        text: text,
+                        source: window.location.href,
+                        title: document.title,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+            }
+        }
+    });
+    
+    console.log('Extracted highlights:', highlights);
+    return highlights;
+}
+
+// Run the extraction
+const highlights = extractGlaspHighlights();
+console.log(\`Found \${highlights.length} highlights\`);
+
+// Copy to clipboard
+navigator.clipboard.writeText(JSON.stringify(highlights, null, 2)).then(() => {
+    console.log('Highlights copied to clipboard!');
+    alert(\`Found \${highlights.length} highlights and copied to clipboard!\`);
+});`;
+            
+            navigator.clipboard.writeText(script).then(() => {
+                alert('Console script copied to clipboard! Now go to your Glasp profile page and paste it in the console.');
+            });
+        }
+        
+        function processManualHighlights() {
+            const textarea = document.getElementById('manualHighlights');
+            const text = textarea.value.trim();
+            
+            if (!text) {
+                alert('Please paste some highlights first!');
+                return;
+            }
+            
+            const lines = text.split('\n').filter(line => line.trim().length > 0);
+            const highlights = lines.map((line, index) => ({
+                text: line.trim(),
+                source: 'https://glasp.co/9lqi322twkqnrab9',
+                title: 'Glasp Highlights',
+                timestamp: new Date().toISOString()
+            }));
+            
+            displayHighlights(highlights);
+            
+            // Save to localStorage for work.html
+            localStorage.setItem('glaspHighlights', JSON.stringify(highlights));
+            alert(`Processed ${highlights.length} highlights and saved to localStorage!`);
+        }
+        
+        function tryCorsProxy() {
+            const proxyUrl = 'https://api.allorigins.win/raw?url=';
+            const targetUrl = 'https://glasp.co/9lqi322twkqnrab9';
+            
+            document.getElementById('proxyResults').innerHTML = 'Trying CORS proxy...';
+            
+            fetch(proxyUrl + encodeURIComponent(targetUrl))
+                .then(response => response.text())
+                .then(html => {
+                    console.log('Proxy response length:', html.length);
+                    document.getElementById('proxyResults').innerHTML = `Proxy response received (${html.length} characters). Check console for details.`;
+                    
+                    // Try to parse highlights from HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    const highlights = [];
+                    const selectors = [
+                        '[data-testid="highlight"]',
+                        '.highlight',
+                        '.highlight-item',
+                        '.highlight-text',
+                        '.quote',
+                        '.annotation',
+                        '[class*="highlight"]',
+                        '[class*="quote"]',
+                        '[class*="annotation"]'
+                    ];
+                    
+                    selectors.forEach(selector => {
+                        const elements = doc.querySelectorAll(selector);
+                        elements.forEach(element => {
+                            const text = element.textContent?.trim();
+                            if (text && text.length > 10) {
+                                highlights.push({
+                                    text: text,
+                                    source: targetUrl,
+                                    title: doc.title,
+                                    timestamp: new Date().toISOString()
+                                });
+                            }
+                        });
+                    });
+                    
+                    if (highlights.length > 0) {
+                        displayHighlights(highlights);
+                        localStorage.setItem('glaspHighlights', JSON.stringify(highlights));
+                        alert(`Found ${highlights.length} highlights via CORS proxy!`);
+                    } else {
+                        document.getElementById('proxyResults').innerHTML += '<br>No highlights found in the HTML.';
+                    }
+                })
+                .catch(error => {
+                    console.error('CORS proxy error:', error);
+                    document.getElementById('proxyResults').innerHTML = `CORS proxy failed: ${error.message}`;
+                });
+        }
+        
+        function displayHighlights(highlights) {
+            const container = document.getElementById('extractedHighlights');
+            container.innerHTML = `<h3>Extracted Highlights (${highlights.length})</h3>`;
+            
+            highlights.forEach((highlight, index) => {
+                const div = document.createElement('div');
+                div.className = 'highlight-item';
+                div.innerHTML = `
+                    <div class="highlight-text">${highlight.text}</div>
+                    <div class="highlight-source">Source: ${highlight.source}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // Load any existing highlights from localStorage
+        window.addEventListener('load', () => {
+            const savedHighlights = localStorage.getItem('glaspHighlights');
+            if (savedHighlights) {
+                try {
+                    const highlights = JSON.parse(savedHighlights);
+                    displayHighlights(highlights);
+                } catch (e) {
+                    console.error('Error loading saved highlights:', e);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

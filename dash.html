@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SpeechLite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+            cursor: none;
+            background: linear-gradient(180deg, 
+                #F7F9FA 0%, 
+                #bef6fd 20%, 
+                #b3f1ff 40%, 
+                #8fd9eb 60%, 
+                #60b5c2 80%, 
+                #3e92a9 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: rgba(249, 184, 5, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.6),
+                0 0 40px rgba(255, 255, 255, 0.4),
+                0 0 60px rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+        }
+        
+        .cursor.clicking {
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+        
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 20px 40px;
+            backdrop-filter: blur(10px);
+            background: rgba(247, 249, 250, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            font-family: 'Lora', Georgia, serif;
+            font-size: 32px;
+            font-weight: 300;
+            color: #2c3e50;
+            letter-spacing: -1px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+        
+        .nav-menu a {
+            font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 400;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-menu a:hover {
+            color: #34495e;
+        }
+        
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+        
+        .nav-menu a.active {
+            color: #2980b9;
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        main {
+            padding-top: 100px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-container {
+            padding: 40px 0;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .user-info-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .project-counter {
+            background: rgba(255, 255, 255, 0.4);
+            padding: 15px 25px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .project-item {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .project-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(52, 152, 219, 0.2);
+        }
+        
+        .project-date {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+        
+        .project-type {
+            display: inline-block;
+            background: rgba(52, 152, 219, 0.2);
+            color: #2980b9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* Buttons */
+        .cta-button {
+            display: inline-block;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+            font-weight: 500;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            overflow-y: auto; /* Enable scrolling for the modal overlay */
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.9);
+            margin: 5% auto;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            min-height: 300px; /* Minimum height */
+            max-height: 90vh; /* Maximum height */
+            overflow-y: auto; /* Enable scrolling */
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .close {
+            position: sticky;
+            top: 10px;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #2c3e50;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .close:hover {
+            color: #3498db;
+        }
+        
+        /* Step Sections */
+        .step-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .step-section.hidden {
+            display: none;
+        }
+        
+        /* Option Grid */
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .option-button {
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            padding: 20px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-family: 'Nunito Sans', sans-serif;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .option-button:hover {
+            background: rgba(52, 152, 219, 0.2);
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .option-button.selected {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        /* Form Elements */
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            font-family: 'Nunito Sans', sans-serif;
+            margin-bottom: 15px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            grid-column: 1 / -1;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-container {
+                padding: 20px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+            
+            .option-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .nav-menu {
+                gap: 20px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .option-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+            
+            .modal-content {
+                padding: 20px 15px;
+            }
+            
+            .step-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    
+    <header>
+        <div class="nav-container">
+            <div class="logo">studio.</div>
+            <ul class="nav-menu">
+                <li><a href="landing.html">Home</a></li>
+                <li><a href="dash.html" class="active">Dashboard</a></li>
+                <li><a href="work.html">Workspace</a></li>
+                <li><a href="#" id="signout-btn">Sign Out</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Welcome back, <span id="username">User</span>!</h1>
+                    <p class="subtitle">Ready to create amazing content?</p>
+                </div>
+                <div class="user-info-header">
+                    <div class="project-counter">
+                        <strong>Projects: <span id="projectCount">0</span>/50</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h2>Quick Actions</h2>
+                    <div style="margin-top: 20px;">
+                        <button class="cta-button" onclick="openNewProjectModal()" style="width: 100%; margin-bottom: 15px;">
+                            ✨ Create New Project
+                        </button>
+                        <button class="cta-button" onclick="refreshProjects()" style="width: 100%; background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                            🔄 Refresh Projects
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-card">
+                    <h2>Recent Projects</h2>
+                    <div id="projectsList" class="projects-grid">
+                        <div class="empty-state">
+                            <p>No projects yet. Create your first project to get started!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- New Project Modal -->
+    <div id="newProjectModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNewProjectModal()">&times;</span>
+            <h2>Create New Project</h2>
+            
+            <!-- Step 1: Content Type -->
+            <div class="step-section" id="step1">
+                <h3>Step 1: Choose Content Type</h3>
+                <div class="option-grid">
+                    <div class="option-button" onclick="selectContentType('speech')">
+                        🎤 Speech
+                    </div>
+                    <div class="option-button" onclick="selectContentType('essay')">
+                        📝 Essay
+                    </div>
+                    <div class="option-button" onclick="selectContentType('seminar')">
+                        🎓 Seminar
+                    </div>
+                    <div class="option-button" onclick="selectContentType('presentation')">
+                        📊 Presentation
+                    </div>
+                    <div class="option-button" onclick="selectContentType('report')">
+                        📄 Report
+                    </div>
+                    <div class="option-button" onclick="selectContentType('article')">
+                        📰 Article
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Persona -->
+            <div class="step-section hidden" id="step2">
+                <h3>Step 2: Choose Your Persona</h3>
+                <div class="option-grid" id="personaOptions">
+                    <!-- Persona options will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Step 3: Level -->
+            <div class="step-section hidden" id="step3">
+                <h3>Step 3: Choose Your Level</h3>
+                <div class="option-grid" id="levelOptions">
+                    <!-- Level options will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Step 4: Project Details -->
+            <div class="step-section hidden" id="step4">
+                <h3>Step 4: Project Details</h3>
+                <div style="margin: 20px 0;">
+                    <label for="projectTitle" style="display: block; margin-bottom: 10px; font-weight: 600;">Project Title:</label>
+                    <input type="text" id="projectTitle" placeholder="Enter project title...">
+                </div>
+                <div style="margin: 20px 0;">
+                    <label for="projectDescription" style="display: block; margin-bottom: 10px; font-weight: 600;">Description (Optional):</label>
+                    <textarea id="projectDescription" placeholder="Brief description of your project..."></textarea>
+                </div>
+                <button class="cta-button" onclick="createProject()" style="width: 100%; margin-top: 20px;">
+                    🚀 Create Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = {
+            name: "John Doe",
+            projectCount: 0,
+            maxProjects: 50
+        };
+
+        let projectData = {
+            contentType: '',
+            persona: '',
+            level: '',
+            title: '',
+            description: ''
+        };
+
+        // Persona and level mappings
+        const personas = {
+            all: ['Student', 'Tech Professional', 'Management Professional', 'Medical Professional', 'PhD Candidate', 'Professor', 'Teacher', 'Founder', 'Researcher', 'Consultant']
+        };
+
+        const levels = {
+            'Student': ['Middle School', 'High School', 'Undergraduate', 'Masters', 'Thesis'],
+            'Tech Professional': ['Junior', 'Senior', 'Lead', 'VP', 'CTO'],
+            'Management Professional': ['Associate', 'Manager', 'Senior Manager', 'Director', 'VP', 'C-Level'],
+            'Medical Professional': ['Student', 'Resident', 'Fellow', 'Attending', 'Department Head'],
+            'PhD Candidate': ['First Year', 'Coursework', 'Qualifying Exams', 'Research', 'Dissertation'],
+            'Professor': ['Assistant Professor', 'Associate Professor', 'Full Professor', 'Department Chair'],
+            'Teacher': ['Elementary', 'Middle School', 'High School', 'College Instructor'],
+            'Founder': ['Early Stage', 'Growth Stage', 'Scale Stage', 'Exit Stage'],
+            'Researcher': ['Junior Researcher', 'Senior Researcher', 'Principal Researcher', 'Research Director'],
+            'Consultant': ['Analyst', 'Consultant', 'Senior Consultant', 'Manager', 'Partner']
+        };
+
+        // Sample projects for demonstration
+        let userProjects = [
+            {
+                id: 1,
+                title: "AI Ethics Presentation",
+                type: "presentation",
+                persona: "Tech Professional",
+                level: "Senior",
+                date: "2024-01-15",
+                description: "A comprehensive presentation on AI ethics for senior tech professionals"
+            },
+            {
+                id: 2,
+                title: "Climate Change Essay",
+                type: "essay",
+                persona: "Student",
+                level: "Undergraduate",
+                date: "2024-01-10",
+                description: "An academic essay on climate change impacts"
+            }
+        ];
+
+        // Initialize dashboard
+        function initializeDashboard() {
+            updateProjectCount();
+            displayProjects();
+            setupCustomCursor();
+            const usernameElement = document.getElementById('username');
+            if (usernameElement) {
+                usernameElement.textContent = 'User';
+            }
+        }
+
+        // Custom cursor functionality
+        function setupCustomCursor() {
+            const cursor = document.querySelector('.cursor');
+            
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            document.addEventListener('mousedown', () => {
+                cursor.classList.add('clicking');
+            });
+
+            document.addEventListener('mouseup', () => {
+                cursor.classList.remove('clicking');
+            });
+
+            // Add hover effects for interactive elements
+            document.querySelectorAll('a, button, .option-button').forEach(el => {
+                el.addEventListener('mouseover', () => {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursor.style.background = 'rgba(249, 184, 5, 0.6)';
+                });
+                el.addEventListener('mouseout', () => {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursor.style.background = 'rgba(249, 184, 5, 0.8)';
+                });
+            });
+        }
+
+        // Update project count
+        function updateProjectCount() {
+            currentUser.projectCount = userProjects.length;
+            document.getElementById('projectCount').textContent = currentUser.projectCount;
+        }
+
+        // Display projects
+        function displayProjects() {
+            const projectsList = document.getElementById('projectsList');
+            
+            if (userProjects.length === 0) {
+                projectsList.innerHTML = '<div class="empty-state"><p>No projects yet. Create your first project to get started!</p></div>';
+                return;
+            }
+
+            projectsList.innerHTML = '';
+            userProjects.forEach(project => {
+                const projectElement = document.createElement('div');
+                projectElement.className = 'project-item';
+                projectElement.innerHTML = `
+                    <h4>${project.title}</h4>
+                    <p>${project.description || 'No description'}</p>
+                    <div class="project-type">${project.type}</div>
+                    <div class="project-date">Created: ${new Date(project.date).toLocaleDateString()}</div>
+                `;
+                projectsList.appendChild(projectElement);
+            });
+        }
+
+        // Modal functions
+        function openNewProjectModal() {
+            if (currentUser.projectCount >= currentUser.maxProjects) {
+                alert('You have reached the maximum number of projects (50) for free accounts. Please upgrade to create more projects.');
+                return;
+            }
+            
+            const modal = document.getElementById('newProjectModal');
+            modal.style.display = 'block';
+            
+            // Reset scroll position when opening
+            const modalContent = modal.querySelector('.modal-content');
+            modalContent.scrollTop = 0;
+            
+            resetModal();
+            
+            // Prevent body scrolling when modal is open
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNewProjectModal() {
+            document.getElementById('newProjectModal').style.display = 'none';
+            resetModal();
+            
+            // Re-enable body scrolling
+            document.body.style.overflow = '';
+        }
+
+        function resetModal() {
+            // Reset project data
+            projectData = {
+                contentType: '',
+                persona: '',
+                level: '',
+                title: '',
+                description: ''
+            };
+
+            // Reset form
+            document.getElementById('projectTitle').value = '';
+            document.getElementById('projectDescription').value = '';
+
+            // Show only step 1
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.add('hidden');
+
+            // Remove all selected classes
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+        }
+
+        // Step 1: Content Type Selection
+        function selectContentType(type) {
+            projectData.contentType = type;
+            
+            // Update UI
+            document.querySelectorAll('#step1 .option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Show step 2
+            setTimeout(() => {
+                document.getElementById('step2').classList.remove('hidden');
+                populatePersonaOptions();
+                
+                // Scroll to step 2
+                document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // Step 2: Persona Selection
+        function populatePersonaOptions() {
+            const personaContainer = document.getElementById('personaOptions');
+            personaContainer.innerHTML = '';
+
+            personas.all.forEach(persona => {
+                const personaButton = document.createElement('div');
+                personaButton.className = 'option-button';
+                personaButton.textContent = persona;
+                personaButton.onclick = () => selectPersona(persona);
+                personaContainer.appendChild(personaButton);
+            });
+        }
+
+        function selectPersona(persona) {
+            projectData.persona = persona;
+            
+            // Update UI
+            document.querySelectorAll('#step2 .option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Show step 3
+            setTimeout(() => {
+                document.getElementById('step3').classList.remove('hidden');
+                populateLevelOptions(persona);
+                
+                // Scroll to step 3
+                document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // Step 3: Level Selection
+        function populateLevelOptions(persona) {
+            const levelContainer = document.getElementById('levelOptions');
+            levelContainer.innerHTML = '';
+
+            const personaLevels = levels[persona] || ['Beginner', 'Intermediate', 'Advanced'];
+            
+            personaLevels.forEach(level => {
+                const levelButton = document.createElement('div');
+                levelButton.className = 'option-button';
+                levelButton.textContent = level;
+                levelButton.onclick = () => selectLevel(level);
+                levelContainer.appendChild(levelButton);
+            });
+        }
+
+        function selectLevel(level) {
+            projectData.level = level;
+            
+            // Update UI
+            document.querySelectorAll('#step3 .option-button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Show step 4
+            setTimeout(() => {
+                document.getElementById('step4').classList.remove('hidden');
+                
+                // Scroll to step 4
+                document.getElementById('step4').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // Step 4: Create Project
+        function createProject() {
+            const title = document.getElementById('projectTitle').value.trim();
+            const description = document.getElementById('projectDescription').value.trim();
+
+            if (!title) {
+                alert('Please enter a project title.');
+                return;
+            }
+
+            // Create new project
+            const newProject = {
+                id: Date.now(),
+                title: title,
+                type: projectData.contentType,
+                persona: projectData.persona,
+                level: projectData.level,
+                date: new Date().toISOString().split('T')[0],
+                description: description
+            };
+
+            // Add to projects array
+            userProjects.unshift(newProject);
+            
+            // Update UI
+            updateProjectCount();
+            displayProjects();
+            closeNewProjectModal();
+
+        // When the user clicks "Go to Workspace" or "Create Project"
+        localStorage.setItem('currentProject', JSON.stringify(projectData));
+
+        // Then navigate to workspace page
+        window.location.href = 'work.html';
+    }
+
+    // Initialize dashboard without authentication
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set default username
+        const usernameElement = document.getElementById('username');
+        if (usernameElement) {
+            usernameElement.textContent = 'User';
+        }
+        
+        // Initialize dashboard
+        initializeDashboard();
+    });
+
+        // Refresh projects
+        function refreshProjects() {
+            displayProjects();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('newProjectModal');
+            if (event.target === modal) {
+                closeNewProjectModal();
+            }
+        }
+
+    </script>
+</body>
+</html>
